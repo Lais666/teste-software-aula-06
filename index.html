@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Aula 06 — Teste de Software: teste de segurança</title>
+<link rel="stylesheet" href="deck/deck.css?v=2">
+<link rel="stylesheet" href="deck/devcode.css">
+<style>
+  :root { --acento:#D7141D; --acento2:#0A8A94; --verde:#1f9d55; --laranja:#C26A00; }
+  .slide > p, .slide > h1, .slide > figure { margin:0; }
+  .slide > .card { position:absolute; }
+  .dcbox { position:absolute; }
+  .img-fallback { background: linear-gradient(135deg, #f7f7f3, #e4e4dc); }
+  @keyframes treme { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  @keyframes pulsa { 50%{ transform:scale(1.03) } }
+  .confete { position:fixed; width:12px; height:18px; top:-20px; z-index:9999; pointer-events:none; animation:cai 1.6s linear forwards; }
+  @keyframes cai { to { transform:translateY(110vh) rotate(720deg); } }
+  .badge-quiz { position:absolute; right:96px; top:120px; font:400 34px/1 var(--tit); color:var(--branco); background:var(--acento); padding:12px 22px; border-radius:12px; transform:rotate(3deg); }
+  .fonte { font:500 18px/1.3 var(--mono); color:var(--cinza); }
+  .btn { font:700 21px/1 var(--txt); padding:16px 22px; border-radius:14px; border:3px solid var(--tinta); background:var(--branco); cursor:pointer; transition:.2s var(--ease); }
+  .btn:hover { transform:translateY(-3px); }
+  .btn.at { background:var(--tinta); color:#fff; }
+  .btn.run { background:var(--acento2); border-color:var(--acento2); color:#fff; }
+  .rodape { font:500 24px/1.4 var(--txt); }
+  .lado2 { display:flex; flex-direction:column; gap:12px; }
+  .lado2 .btn { width:100%; }
+  .lado2 p { margin:0; font:500 20px/1.4 var(--txt); color:var(--tinta2); }
+
+  /* capa */
+  #capa .bg { left:0; top:0; width:1600px; height:900px; object-fit:cover; }
+  #capa .veu { left:0; top:0; width:1600px; height:900px; background:linear-gradient(90deg, rgba(240,240,236,.97) 0%, rgba(240,240,236,.92) 45%, rgba(240,240,236,0) 78%); }
+  #capa .olho { left:96px; top:228px; font:700 22px/1 var(--mono); letter-spacing:.3em; color:var(--acento); }
+  #capa h1 { left:88px; top:280px; font-size:150px; }
+  #capa h1 span { display:block; }
+  #capa .sub { left:96px; top:610px; width:680px; font:500 28px/1.35 var(--txt); color:var(--tinta2); }
+  #capa .term { left:96px; top:730px; font:500 22px/1 var(--mono); color:var(--tinta2); }
+
+  /* quiz genérico */
+  .quizbox { left:96px; top:255px; width:1408px; }
+  .quizbox .pergunta { font:700 38px/1.2 var(--txt); margin-bottom:24px; }
+  .quizbox .ops { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .quizbox .ops button { text-align:left; font:600 25px/1.25 var(--txt); padding:18px 24px; min-height:88px; border-radius:16px; border:2px solid var(--linha); background:var(--branco); cursor:pointer; display:flex; gap:18px; align-items:center; transition:.25s var(--ease); }
+  .quizbox .ops button b { flex:none; width:52px; height:52px; border-radius:50%; display:grid; place-items:center; background:var(--tinta); color:var(--branco); font:400 28px/1 var(--tit); }
+  .quizbox .ops button:hover:not(:disabled) { border-color:var(--tinta); transform:translateY(-3px); }
+  .quizbox .ops button.certa { border-color:var(--verde); background:#e6f6ec; animation:pulsa .5s; }
+  .quizbox .ops button.certa b { background:var(--verde); }
+  .quizbox .ops button.errada { border-color:var(--acento); background:#fdeaea; animation:treme .35s; }
+  .quizbox .ops button.errada b { background:var(--acento); }
+  .quizbox .ops button:disabled { cursor:default; }
+  .quizbox .explica { margin-top:18px; font:500 24px/1.35 var(--txt); color:var(--tinta2); opacity:0; transform:translateY(10px); transition:.4s var(--ease); min-height:66px; }
+  .quizbox .explica.on { opacity:1; transform:none; }
+  .quizbox .nav { margin-top:10px; display:flex; justify-content:space-between; align-items:center; font:600 22px/1 var(--mono); color:var(--cinza); }
+  .quizbox .nav button { font:700 22px/1 var(--txt); padding:14px 24px; border-radius:12px; border:2px solid var(--tinta); background:var(--tinta); color:var(--branco); cursor:pointer; visibility:hidden; }
+  .quizbox .nav button.on { visibility:visible; }
+
+  /* impacto */
+  .impacto .mega { left:96px; top:240px; font-size:116px; line-height:1; width:1400px; }
+  .impacto .sub { left:100px; top:640px; width:1200px; font:500 32px/1.35 var(--txt); color:var(--tinta2); }
+
+  /* etica */
+  #etica .foto { left:96px; top:258px; width:560px; height:500px; }
+  #etica .regras { left:710px; top:252px; width:794px; display:flex; flex-direction:column; gap:9px; }
+  #etica .regra { display:grid; grid-template-columns:56px 1fr; gap:14px; align-items:center; padding:9px 18px; border-radius:14px; background:var(--branco); border:2px solid var(--linha); }
+  #etica .regra > b { font:400 44px/1 var(--tit); color:var(--acento); text-align:center; }
+  #etica .regra p { margin:0; font:500 20px/1.3 var(--txt); color:var(--tinta2); }
+  #etica .regra.lei { border-color:var(--acento); background:#fff6f6; }
+
+  /* cia */
+  #cia .grade3 { left:96px; top:265px; width:1408px; gap:22px; }
+  #cia .card { padding:28px; gap:10px; cursor:pointer; transition:.25s var(--ease); }
+  #cia .card:hover { transform:translateY(-4px); }
+  #cia .card > b { font:400 110px/1 var(--tit); color:var(--acento2); }
+  #cia .card h3 { font-size:38px; }
+  #cia .card .ex { font:600 21px/1.35 var(--txt); color:var(--acento); min-height:84px; opacity:0; transition:.3s; }
+  #cia .card.on .ex { opacity:1; }
+  #cia .rodape { left:96px; top:700px; width:1380px; }
+
+  /* owasp */
+  #owasp .lista10 { left:96px; top:258px; width:1408px; display:grid; grid-template-columns:1fr 1fr; gap:10px 22px; }
+  #owasp .it { display:grid; grid-template-columns:70px 1fr auto; gap:14px; align-items:center; padding:12px 18px; border-radius:12px; background:var(--branco); border:2px solid var(--linha); font:600 21px/1.25 var(--txt); }
+  #owasp .it b { font:400 30px/1 var(--tit); color:var(--cinza); }
+  #owasp .it .hoje { font:700 13px/1 var(--mono); letter-spacing:.1em; color:#fff; background:var(--acento); padding:5px 8px; border-radius:8px; }
+  #owasp .it.h { border-color:var(--acento); } #owasp .it.h b { color:var(--acento); }
+  #owasp .fonte { left:96px; top:770px; }
+
+  /* acesso */
+  #acesso .dcbox { left:96px; top:252px; width:980px; height:445px; }
+  #acesso .lado2 { position:absolute; left:1110px; top:262px; width:394px; }
+  #acesso .rodape { left:96px; top:718px; width:980px; font-size:22px; }
+
+  /* front */
+  #front .grade2 { left:96px; top:265px; width:1408px; }
+  #front .card h3 { font-size:38px; }
+  #front .card .code { position:static; font-size:19px; padding:14px 18px; box-shadow:none; border-left-width:4px; white-space:pre-wrap; }
+  #front .rodape { left:96px; top:728px; width:1380px; font-size:21px; }
+
+  /* login demo */
+  #login .tela { left:96px; top:258px; width:620px; background:#fff; border:1px solid var(--linha); border-radius:16px; box-shadow:var(--sombra); overflow:hidden; }
+  #login .tela .barra { display:flex; align-items:center; gap:10px; padding:14px 22px; border-bottom:3px solid #C8102E; font:800 24px/1 var(--txt); }
+  #login .tela .barra b { color:#C8102E; } #login .tela .barra small { margin-left:auto; font:700 14px/1 var(--mono); background:var(--tinta); color:#fff; padding:6px 10px; border-radius:14px; }
+  #login .tela .corpo { padding:20px 26px 24px; }
+  #login .tela label { display:block; font:700 18px/1 var(--txt); margin:12px 0 6px; }
+  #login .tela input { width:100%; font:600 24px/1 var(--txt); padding:12px 14px; border:2px solid var(--linha); border-radius:10px; }
+  #login .tela button { margin-top:16px; font:700 22px/1 var(--txt); padding:16px 26px; border:0; border-radius:10px; background:#C8102E; color:#fff; cursor:pointer; }
+  #login .tela .msg { min-height:30px; margin-top:12px; font:700 22px/1.2 var(--txt); color:#C8102E; }
+  #login .lado2 { position:absolute; left:760px; top:262px; width:744px; }
+  #login .log { font:600 19px/1.5 var(--mono); background:#0E1113; color:#E8EAE3; padding:16px 20px; border-radius:12px; min-height:230px; white-space:pre-wrap; }
+  #login .log .x { color:#FF6B6B; } #login .log .ok { color:#7CE38B; }
+  #login .alt { display:flex; gap:12px; } #login .alt .btn { flex:1; }
+
+  /* auth devcode */
+  #authdc .dcbox, #xssdc .dcbox { left:96px; top:250px; width:980px; height:545px; }
+  #authdc .dc .dc-row, #xssdc .dc .dc-row { padding:1px 4px; } #authdc .dc .dc-row > span, #xssdc .dc .dc-row > span { min-height:26px; padding:3px 7px; } #authdc .dc .dc-main, #xssdc .dc .dc-main { gap:3px; } #authdc .dc .dc-erro, #xssdc .dc .dc-erro { padding:5px 8px; font-size:13px; }
+  #authdc .lado2 { position:absolute; left:1110px; top:262px; width:394px; }
+
+  /* xss */
+  #xss .foto { left:1000px; top:258px; width:504px; height:330px; }
+  #xss .demo { left:96px; top:262px; width:860px; }
+  #xss .demo label { font:700 20px/1 var(--txt); display:block; margin-bottom:8px; }
+  #xss .demo input { width:100%; font:600 22px/1.2 var(--mono); padding:14px; border:2px solid var(--linha); border-radius:10px; }
+  #xss .demo .alt { display:flex; gap:12px; margin-top:12px; }
+  #xss .demo .alt .btn { flex:1; }
+  #xss .tabela { margin-top:16px; background:#fff; border:1px solid var(--linha); border-radius:12px; box-shadow:var(--sombra); overflow:hidden; }
+  #xss .tabela .l { display:grid; grid-template-columns:1fr 120px 160px; padding:12px 16px; border-bottom:1px solid var(--linha); font:600 20px/1.3 var(--txt); align-items:center; }
+  #xss .tabela .l.h { font:700 14px/1 var(--txt); text-transform:uppercase; color:var(--cinza); }
+  #xss .tabela .l code { font:600 17px/1.3 var(--mono); color:var(--tinta2); background:#f3f3ee; padding:4px 6px; border-radius:6px; word-break:break-all; }
+  #xss .tabela .l.ataque { background:#fff0f0; }
+  #xss .alerta { left:1000px; top:610px; width:504px; font:600 22px/1.35 var(--txt); padding:18px 22px; border-radius:14px; background:#f3f3ee; min-height:150px; }
+  #xss .alerta.ruim { background:#fde8ea; color:var(--acento); } #xss .alerta.bom { background:#e6f6ec; color:#1f7a4a; }
+
+  /* xss devcode */
+  
+  #xssdc .lado2 { position:absolute; left:1110px; top:262px; width:394px; }
+
+  /* sql */
+  #sql .query { left:96px; top:262px; width:1408px; background:#0E1113; color:#E8EAE3; font:600 30px/1.6 var(--mono); padding:26px 32px; border-left:6px solid var(--acento); border-radius:6px; box-shadow:var(--sombra); }
+  #sql .query .k { color:#FF7A90; } #sql .query .in { color:#FFD166; background:rgba(255,209,102,.12); border-radius:6px; padding:0 4px; }
+  #sql .query .in.mal { color:#FF6B6B; background:rgba(255,107,107,.18); }
+  #sql .entrada { left:96px; top:440px; width:1408px; display:flex; gap:14px; }
+  #sql .entrada .btn { flex:1; }
+  #sql .exp { left:96px; top:530px; width:1000px; font:500 25px/1.45 var(--txt); color:var(--tinta2); min-height:150px; }
+  #sql .lado { left:1130px; top:530px; width:374px; padding:22px 24px; }
+
+  /* outras */
+  #outras .grade3 { left:96px; top:262px; width:1408px; gap:18px; }
+  #outras .card { padding:22px 24px; gap:8px; }
+  #outras .card h3 { font-size:30px; }
+
+  /* ferramentas */
+  #ferramentas .grade4 { left:96px; top:265px; width:1408px; gap:18px; }
+  #ferramentas .card { padding:24px; gap:10px; }
+  #ferramentas .card h3 { font-size:32px; }
+  #ferramentas .rodape { left:96px; top:640px; width:1380px; }
+
+  /* relato */
+  #relato .ficha { left:96px; top:258px; width:900px; background:#fff; border:1px solid var(--linha); border-radius:14px; box-shadow:var(--sombra); padding:22px 28px; display:flex; flex-direction:column; gap:10px; }
+  #relato .ficha .c { display:grid; grid-template-columns:180px 1fr; gap:14px; font:500 20px/1.35 var(--txt); padding-bottom:8px; border-bottom:1px dashed var(--linha); }
+  #relato .ficha .c b { font:700 16px/1.6 var(--mono); text-transform:uppercase; letter-spacing:.06em; color:var(--acento2); }
+  #relato .ficha .c .sev { display:inline-block; background:var(--acento); color:#fff; font:700 16px/1 var(--txt); padding:6px 10px; border-radius:10px; }
+  #relato .lado { left:1030px; top:262px; width:406px; }
+  #relato .rodape { left:1030px; top:600px; width:470px; font-size:21px; }
+
+  /* resumo */
+  #resumo table { left:96px; top:258px; width:1408px; border-collapse:separate; border-spacing:0; background:var(--branco); box-shadow:var(--sombra); font:500 21px/1.3 var(--txt); }
+  #resumo th, #resumo td { padding:13px 16px; border-bottom:1px solid var(--linha); text-align:left; vertical-align:top; }
+  #resumo th { font:400 26px/1 var(--tit); text-transform:uppercase; background:var(--tinta); color:#fff; }
+  #resumo td:first-child { font:400 24px/1.1 var(--tit); text-transform:uppercase; color:var(--acento2); width:240px; }
+  #resumo td code { font-size:17px; }
+
+  /* pratica */
+  #pratica .lista { left:96px; top:265px; width:720px; }
+  #pratica .lista li { font-size:24px; padding:12px 0 12px 34px; }
+  #pratica .dcbox { left:860px; top:252px; width:644px; height:530px; }
+
+  #fim h1 { left:96px; top:240px; width:1300px; font-size:126px; }
+  #fim .prox { left:100px; top:730px; font:600 30px/1.3 var(--txt); color:var(--tinta2); }
+</style>
+</head>
+<body data-titulo="Teste de Software · Aula 06" data-tema="papel">
+<div id="stage">
+
+  <!-- 1 CAPA -->
+  <section class="slide liso" id="capa" data-nome="Capa" data-sem-hud>
+    <img class="bg zoom img-fallback" src="img/capa.png" alt="">
+    <div class="veu"></div>
+    <div class="olho en" style="--d:100">// TESTE DE SOFTWARE · AULA 06</div>
+    <h1 class="mega"><span class="en" style="--d:200" data-scr>TESTE DE</span><span class="en destaque" style="--d:380">SEGURANÇA</span></h1>
+    <p class="sub en" style="--d:600">Pensar como quem quer invadir — com autorização, no laboratório, para proteger.</p>
+    <div class="term en term-cursor" style="--d:800">● Executar suíte · Segurança</div>
+  </section>
+
+  <!-- 2 REVISAO -->
+  <section class="slide" id="revisao" data-nome="Revisão relâmpago">
+    <header class="cab"><span class="cod">// aula 05 em 60 segundos</span><h2 class="tit enx">Revisão relâmpago</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Aumentar a carga até o sistema quebrar é o teste de…","o":["Performance","Estresse","Recuperação","Regressão"],"c":1,"e":"Estresse passa do limite para achar o ponto de ruptura."},
+      {"p":"“Podemos ficar no máximo 15 minutos fora do ar” define o…","o":["RPO","RTO","p95","Timeout"],"c":1,"e":"RTO: tempo máximo de indisponibilidade."},
+      {"p":"Na versão lento, “Verificar texto” leu “Calculando…”. A solução é…","o":["Pausar 15000","Aguardar elemento que só aparece no fim","Apagar a verificação","Trocar o navegador"],"c":1,"e":"Verificar texto lê uma vez; espere o elemento certo."}
+    ]'></div>
+  </section>
+
+  <!-- 3 ETICA -->
+  <section class="slide" id="etica" data-nome="Regra nº 1: autorização">
+    <header class="cab"><span class="cod">// antes de tudo</span><h2 class="tit enx">Regra nº 1: autorização</h2></header>
+    <figure class="foto zoom" style="--d:200"><img src="img/etica.png" alt="" class="img-fallback"><span class="tag">testar ≠ invadir</span></figure>
+    <div class="regras">
+      <div class="regra" data-s="1"><b>1</b><p>Só teste sistemas com <b>autorização por escrito</b> do dono.</p></div>
+      <div class="regra" data-s="2"><b>2</b><p>Respeite o <b>escopo</b>: o que, onde e quando pode ser testado.</p></div>
+      <div class="regra" data-s="3"><b>3</b><p>Use <b>ambiente de laboratório</b> e dados fictícios.</p></div>
+      <div class="regra" data-s="4"><b>4</b><p>Achou algo? <b>Relate</b> ao responsável. Não explore, não divulgue.</p></div>
+      <div class="regra lei" data-s="5"><b>⚖</b><p>Invadir sistema alheio é <b>crime</b> no Brasil (art. 154-A do Código Penal, Leis 12.737/2012 e 14.155/2021). Neste curso: <b>só o Escola Nota10</b>.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 GANCHO -->
+  <section class="slide impacto" id="gancho" data-nome="Funciona perfeitamente">
+    <h1 class="mega"><span class="en">Funciona perfeitamente.</span><br><span class="en destaque" style="--d:200">E qualquer um vê as notas.</span></h1>
+    <p class="sub en" style="--d:500">Um sistema pode passar em todos os testes funcionais e mesmo assim deixar a porta aberta. 🚪</p>
+  </section>
+
+  <!-- 5 CIA -->
+  <section class="slide" id="cia" data-nome="Confidencialidade, integridade, disponibilidade">
+    <header class="cab"><span class="cod">// 1.4.5 · o que proteger · clique nos cartões</span><h2 class="tit enx">A tríade da segurança</h2></header>
+    <div class="grade3">
+      <div class="card canto pop" style="--d:100" data-cia><b>C</b><h3>Confidencialidade</h3><p>Só quem pode vê a informação.</p><p class="ex">Escola Nota10: um aluno abrindo a lista de notas de todos.</p></div>
+      <div class="card canto pop" style="--d:250" data-cia><b>I</b><h3>Integridade</h3><p>Ninguém altera sem permissão.</p><p class="ex">Escola Nota10: alguém trocando um 4 por 10 no boletim.</p></div>
+      <div class="card canto pop" style="--d:400" data-cia><b>D</b><h3>Disponibilidade</h3><p>Funciona quando precisa.</p><p class="ex">Escola Nota10: fora do ar no dia de fechar as notas.</p></div>
+    </div>
+    <p class="rodape" data-s="1">📐 Segurança é requisito <b>não funcional</b> (ISO/IEC 25010). Também entram autenticidade (quem é quem) e responsabilização (quem fez o quê).</p>
+  </section>
+
+  <!-- 6 OWASP -->
+  <section class="slide" id="owasp" data-nome="OWASP Top 10">
+    <header class="cab"><span class="cod">// as falhas mais comuns da web</span><h2 class="tit enx">OWASP Top 10:2025</h2></header>
+    <div class="lista10" id="lista10"></div>
+    <div class="fonte en" style="--d:500">OWASP Top 10:2025 (top10.owasp.org/2025) · em vermelho: o que vamos testar hoje no Escola Nota10</div>
+  </section>
+
+  <!-- 7 ACESSO -->
+  <section class="slide" id="acesso" data-nome="Controle de acesso">
+    <header class="cab"><span class="cod">// controle de acesso quebrado</span><h2 class="tit enx">Entra sem fazer login?</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcAcesso"></div>
+    <div class="lado2 en" style="--d:300">
+      <button class="btn at" data-u="inseguro">URL base: inseguro</button>
+      <button class="btn" data-u="seguro">URL base: seguro</button>
+      <button class="btn run" id="acessoRodar">▶ Executar caso</button>
+      <p id="acessoTxt">O caso abre direto a página de alunos, <b>sem login</b>. O certo é ser mandado de volta para o login.</p>
+    </div>
+    <p class="rodape" data-s="1">🚪 Teste de segurança também é <b>tentar o que não deveria funcionar</b> e verificar que <b>não funcionou</b>.</p>
+  </section>
+
+  <!-- 8 FRONT -->
+  <section class="slide" id="front" data-nome="O navegador não protege">
+    <header class="cab"><span class="cod">// verdade inconveniente</span><h2 class="tit enx">O navegador não é cofre</h2></header>
+    <div class="grade2">
+      <div class="card canto enx" style="--d:200"><div class="icw" data-ic="x"></div><h3>Só no navegador</h3><p>Validação e bloqueio feitos em JavaScript na página podem ser desligados por quem usa.</p><pre class="code">// o Escola Nota10 faz assim (é um site de treino):
+localStorage "nota10-logado" = "1"</pre></div>
+      <div class="card canto enr" style="--d:350"><div class="icw" data-ic="ok"></div><h3>No servidor</h3><p>Sistemas reais conferem <b>tudo de novo no servidor</b>: login, permissão, notas de 0 a 10.</p><pre class="code">// toda requisição:
+quem é você?  → pode fazer isso?</pre></div>
+    </div>
+    <p class="rodape" data-s="1">⚠️ Nossos testes no DEV CODE pegam falhas que aparecem <b>na tela</b>. Num sistema real, o time também testa o servidor (ex.: com OWASP ZAP).</p>
+  </section>
+
+  <!-- 9 QUIZ 1 -->
+  <section class="slide" id="quiz1" data-nome="Quiz 1">
+    <header class="cab"><span class="cod">// quiz 1</span><h2 class="tit enx">Valendo ponto!</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Você achou uma falha no site de uma loja que não contratou você. O certo é…","o":["Explorar para provar","Postar nas redes","Não testar sem autorização e, se notar algo, avisar a loja","Vender a informação"],"c":2,"e":"Sem autorização é crime; relate de forma responsável."},
+      {"p":"Alguém troca a nota de um aluno sem permissão. Qual pilar foi violado?","o":["Confidencialidade","Integridade","Disponibilidade","Performance"],"c":1,"e":"Integridade: a informação foi alterada indevidamente."},
+      {"p":"Abrir alunos.html sem login e ver a lista é uma falha de…","o":["Controle de acesso","Performance","Usabilidade","Compatibilidade"],"c":0,"e":"Controle de acesso quebrado: a A01 do OWASP Top 10, em 2021 e em 2025."},
+      {"p":"Por que validar a nota só no JavaScript da página não basta?","o":["Porque o JavaScript é lento","Porque quem usa pode desligar ou burlar o navegador","Porque o DEV CODE não deixa","Porque é proibido"],"c":1,"e":"Tudo que importa tem que ser conferido no servidor."}
+    ]'></div>
+  </section>
+
+  <!-- 10 LOGIN -->
+  <section class="slide" id="login" data-nome="Autenticação">
+    <header class="cab"><span class="cod">// interativo · falhas de autenticação</span><h2 class="tit enx">O login entrega demais?</h2></header>
+    <div class="tela en" style="--d:200">
+      <div class="barra">Escola <b>Nota10</b><small id="loginVer">inseguro</small></div>
+      <div class="corpo">
+        <label>Usuário</label><input id="lgUser" value="fulano">
+        <label>Senha</label><input id="lgSenha" value="123">
+        <button id="lgEntrar">Entrar</button>
+        <div class="msg" id="lgMsg"></div>
+      </div>
+    </div>
+    <div class="lado2 en" style="--d:300">
+      <div class="alt"><button class="btn at" data-lv="inseguro">Versão inseguro</button><button class="btn" data-lv="seguro">Versão seguro</button></div>
+      <div class="log" id="lgLog">Tente: usuário “fulano” e depois “professor”, com senhas erradas.</div>
+      <p id="lgTxt">Mensagens diferentes para “usuário não existe” e “senha errada” contam ao atacante quais usuários existem: <b>enumeração</b>. Sem limite de tentativas: <b>força bruta</b>.</p>
+    </div>
+  </section>
+
+  <!-- 11 AUTH DEV CODE -->
+  <section class="slide" id="authdc" data-nome="Autenticação no DEV CODE">
+    <header class="cab"><span class="cod">// casos de segurança</span><h2 class="tit enx">Autenticação no DEV CODE</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcAuth"></div>
+    <div class="lado2 en" style="--d:300">
+      <button class="btn at" data-c="enum">Caso: mensagem genérica</button>
+      <button class="btn" data-c="forca">Caso: bloqueio após 3 erros</button>
+      <div class="alt" style="display:flex;gap:10px"><button class="btn at" data-u2="inseguro" style="flex:1">inseguro</button><button class="btn" data-u2="seguro" style="flex:1">seguro</button></div>
+      <button class="btn run" id="authRodar">▶ Executar caso</button>
+      <p id="authTxt"></p>
+    </div>
+  </section>
+
+  <!-- 12 IMPACTO 2 -->
+  <section class="slide impacto" id="impacto2" data-nome="E se o nome for código?">
+    <h1 class="mega"><span class="en">E se o “nome do aluno”</span><br><span class="en destaque" style="--d:200">for um código?</span></h1>
+    <p class="sub en" style="--d:500">Todo campo que o usuário preenche é uma porta. O teste de segurança bate em todas. 🧩</p>
+  </section>
+
+  <!-- 13 XSS -->
+  <section class="slide" id="xss" data-nome="XSS">
+    <header class="cab"><span class="cod">// simulação segura · cross-site scripting</span><h2 class="tit enx">XSS: o texto que vira código</h2></header>
+    <div class="demo en" style="--d:200">
+      <label>Nome do aluno (o que o usuário digitou)</label>
+      <input id="xssIn" value='&lt;img src=x onerror="document.title=&#39;HACKEADO&#39;"&gt;'>
+      <div class="alt"><button class="btn" data-x="inseguro">Salvar no inseguro</button><button class="btn" data-x="seguro">Salvar no seguro</button></div>
+      <div class="tabela"><div class="l h"><span>Nome</span><span>Média</span><span>Situação</span></div><div class="l"><span>Ana</span><span>8,0</span><span>Aprovado</span></div><div class="l" id="xssLinha"><span>—</span><span></span><span></span></div></div>
+    </div>
+    <figure class="foto zoom" style="--d:250"><img src="img/xss.png" alt="" class="img-fallback"><span class="tag">entrada vira comando</span></figure>
+    <div class="alerta en" style="--d:400" id="xssAlerta">O site mostra o nome na lista. Ele vai tratar como <b>texto</b>… ou como <b>código</b>?</div>
+  </section>
+
+  <!-- 14 XSS DEV CODE -->
+  <section class="slide" id="xssdc" data-nome="XSS no DEV CODE">
+    <header class="cab"><span class="cod">// caso de segurança automatizado</span><h2 class="tit enx">Caçando XSS no DEV CODE</h2></header>
+    <div class="dcbox en" style="--d:200" id="dcXss"></div>
+    <div class="lado2 en" style="--d:300">
+      <button class="btn at" data-u3="inseguro">URL base: inseguro</button>
+      <button class="btn" data-u3="seguro">URL base: seguro</button>
+      <button class="btn run" id="xssRodar">▶ Executar caso</button>
+      <p id="xssTxt">O “ataque” só muda o título da página. Se o título mudou, o código rodou: falha de XSS. Digite o código de teste no campo Valor da etapa.</p>
+    </div>
+  </section>
+
+  <!-- 15 SQL -->
+  <section class="slide" id="sql" data-nome="Injeção de SQL">
+    <header class="cab"><span class="cod">// conceito · injeção</span><h2 class="tit enx">Injeção de SQL</h2></header>
+    <div class="query en" style="--d:200"><span class="k">SELECT</span> * <span class="k">FROM</span> usuarios <span class="k">WHERE</span> login = '<span class="in" id="sqlIn">professor</span>' <span class="k">AND</span> senha = '<span class="in">***</span>'</div>
+    <div class="entrada en" style="--d:300"><button class="btn at" data-q="normal">Usuário normal</button><button class="btn" data-q="ataque">Entrada maliciosa</button><button class="btn" data-q="seguro">Consulta parametrizada</button></div>
+    <p class="exp" id="sqlExp">O sistema monta a consulta <b>colando</b> o que o usuário digitou.</p>
+    <div class="lado card canto en" style="--d:400"><h3>No Escola Nota10?</h3><p>Ele não tem banco de dados, então não dá para testar injeção nele. Para treinar isso existe o <b>OWASP Juice Shop</b>.</p></div>
+  </section>
+
+  <!-- 16 QUIZ 2 -->
+  <section class="slide" id="quiz2" data-nome="Quiz 2">
+    <header class="cab"><span class="cod">// quiz 2</span><h2 class="tit enx">Qual falha é essa?</h2></header>
+    <span class="badge-quiz pop">QUIZ</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"O login diz “Usuário não encontrado” para fulano e “Senha incorreta” para professor. A falha é…","o":["XSS","Enumeração de usuários","Injeção de SQL","Timeout"],"c":1,"e":"A mensagem revela quais usuários existem. Use uma mensagem genérica."},
+      {"p":"Dá para errar a senha 1.000 vezes seguidas sem bloqueio. Isso permite…","o":["Força bruta","Regressão","Teste de carga","Teste alfa"],"c":0,"e":"Sem limite de tentativas, um robô testa milhares de senhas."},
+      {"p":"O nome de um aluno com &lt;img onerror=…&gt; fez código rodar na página. É…","o":["Injeção de SQL","XSS (cross-site scripting)","Controle de acesso","Enumeração"],"c":1,"e":"XSS: a entrada foi tratada como código, não como texto."},
+      {"p":"Como o DEV CODE pode detectar que o XSS rodou no nosso laboratório?","o":["Verificar título: se mudou para HACKEADO, falhou","Pausar 5000","Verificar quantidade de alunos","Não dá para detectar"],"c":0,"e":"O ataque de teste só muda o título; a verificação de título denuncia."}
+    ]'></div>
+  </section>
+
+  <!-- 17 OUTRAS -->
+  <section class="slide" id="outras" data-nome="Checklist de segurança">
+    <header class="cab"><span class="cod">// olho clínico</span><h2 class="tit enx">Checklist rápido</h2></header>
+    <div class="grade3">
+      <div class="card canto" data-s="1"><div class="icw" data-ic="olho"></div><h3>Senha visível</h3><p>O campo de senha mostra o que é digitado? (versão inseguro: sim)</p></div>
+      <div class="card canto" data-s="2"><div class="icw" data-ic="pessoas"></div><h3>Dados demais</h3><p>A tela mostra CPF, endereço ou notas de quem não deveria? A LGPD exige proteger dados pessoais.</p></div>
+      <div class="card canto" data-s="3"><div class="icw" data-ic="conversa"></div><h3>Erro que fala demais</h3><p>Mensagem de erro com detalhes do servidor, do banco ou do código.</p></div>
+      <div class="card canto" data-s="4"><div class="icw" data-ic="nuvem"></div><h3>Conexão segura</h3><p>O endereço começa com <b>https://</b>? Senha em http viaja aberta.</p></div>
+      <div class="card canto" data-s="5"><div class="icw" data-ic="repete"></div><h3>Sair de verdade</h3><p>Depois de “Sair”, voltar no navegador ainda mostra os dados?</p></div>
+      <div class="card canto" data-s="6"><div class="icw" data-ic="caneta"></div><h3>Campos sem limite</h3><p>Nome com 10.000 caracteres, notas negativas, texto no lugar de número.</p></div>
+    </div>
+  </section>
+
+  <!-- 18 FERRAMENTAS -->
+  <section class="slide" id="ferramentas" data-nome="Ferramentas">
+    <header class="cab"><span class="cod">// mercado</span><h2 class="tit enx">Ferramentas de segurança</h2></header>
+    <div class="grade4">
+      <div class="card canto pop" style="--d:100"><div class="icw" data-ic="olho"></div><h3>OWASP ZAP</h3><p>Gratuito. Varre o site procurando falhas conhecidas.</p></div>
+      <div class="card canto pop" style="--d:200"><div class="icw" data-ic="terminal"></div><h3>Burp Suite</h3><p>Intercepta e altera o que o navegador envia ao servidor.</p></div>
+      <div class="card canto pop" style="--d:300"><div class="icw" data-ic="alvo"></div><h3>Juice Shop</h3><p>Loja da OWASP cheia de falhas, feita para treinar com segurança.</p></div>
+      <div class="card canto pop" style="--d:400"><div class="icw" data-ic="selo"></div><h3>DEV CODE</h3><p>Transforma cada falha encontrada em um <b>caso de regressão</b> de segurança.</p></div>
+    </div>
+    <p class="rodape" data-s="1">🔁 Achou e corrigiram? Crie o caso. A suíte <b>Segurança</b> garante que a falha <b>não volta</b> na próxima versão.</p>
+  </section>
+
+  <!-- 19 RELATO -->
+  <section class="slide" id="relato" data-nome="Relato responsável">
+    <header class="cab"><span class="cod">// achou? relate direito</span><h2 class="tit enx">Relato de vulnerabilidade</h2></header>
+    <div class="ficha en" style="--d:200">
+      <div class="c"><b>Título</b><span>Lista de alunos acessível sem login</span></div>
+      <div class="c"><b>Onde</b><span>Escola Nota10 · versão inseguro · /alunos.html</span></div>
+      <div class="c"><b>Passos</b><span>1. Abrir alunos.html sem fazer login · 2. A lista aparece</span></div>
+      <div class="c"><b>Esperado</b><span>Ser redirecionado para o login</span></div>
+      <div class="c"><b>Impacto</b><span><span class="sev">ALTO</span> qualquer pessoa vê nomes e notas (confidencialidade)</span></div>
+      <div class="c"><b>Evidência</b><span>Relatório do DEV CODE com a captura da falha</span></div>
+    </div>
+    <div class="lado card canto enr" style="--d:400"><div class="icw" data-ic="selo"></div><h3>Responsável</h3><p>Relate <b>só para quem cuida do sistema</b>, com passos para reproduzir. Nada de expor dados reais na evidência.</p></div>
+    <p class="rodape" data-s="1">📝 Esse mesmo formato vira o registro de defeito da Aula 09.</p>
+  </section>
+
+  <!-- 20 RESUMO -->
+  <section class="slide" id="resumo" data-nome="Resumo">
+    <header class="cab"><span class="cod">// resumo</span><h2 class="tit enx">Da falha ao caso de teste</h2></header>
+    <table>
+      <thead><tr><th>Falha</th><th>Caso no DEV CODE</th><th>Verificação</th></tr></thead>
+      <tbody>
+        <tr data-s="1"><td>Controle de acesso</td><td>Abrir alunos.html sem login</td><td>Verificar URL contém <code>index.html</code></td></tr>
+        <tr data-s="2"><td>Enumeração</td><td>Login com usuário inexistente</td><td>Verificar texto <code>Usuário ou senha inválidos.</code></td></tr>
+        <tr data-s="3"><td>Força bruta</td><td>3 senhas erradas seguidas</td><td>Verificar se contém <code>Muitas tentativas</code></td></tr>
+        <tr data-s="4"><td>XSS</td><td>Nome com o código de teste</td><td>Verificar título continua <code>Escola Nota10 — Alunos</code></td></tr>
+        <tr data-s="5"><td>Entrada inválida</td><td>Nota 11, nota “abc”</td><td>Verificar texto da mensagem de erro</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- 21 QUIZ FINAL -->
+  <section class="slide" id="quizfinal" data-nome="Quiz final">
+    <header class="cab"><span class="cod">// quiz final</span><h2 class="tit enx">Desafio final</h2></header>
+    <span class="badge-quiz pop">FINAL</span>
+    <div class="quizbox en" style="--d:200" data-quiz='[
+      {"p":"Qual é a primeira regra do teste de segurança?","o":["Usar a ferramenta mais cara","Ter autorização e escopo definidos","Testar em produção","Esconder os achados"],"c":1,"e":"Sem autorização, teste de segurança vira invasão."},
+      {"p":"A mensagem de login mais segura é…","o":["“Usuário não encontrado.”","“Senha incorreta para professor.”","“Usuário ou senha inválidos.”","“Erro SQL na linha 42.”"],"c":2,"e":"Genérica: não revela se o usuário existe."},
+      {"p":"Para testar controle de acesso no DEV CODE, um bom caso é…","o":["Abrir alunos.html sem login e verificar que voltou ao login","Medir o tempo do salvar","Cadastrar 40 alunos","Trocar a URL base para v2"],"c":0,"e":"Tente o que não deveria funcionar e verifique que não funcionou."},
+      {"p":"A tríade CIA da segurança é…","o":["Código, Interface, Automação","Confidencialidade, Integridade, Disponibilidade","Cliente, Infra, Aplicação","Cadastro, Inclusão, Alteração"],"c":1,"e":"Os três pilares do que proteger."},
+      {"p":"Depois que uma falha é corrigida, o que garante que ela não volte?","o":["Torcer","Um caso na suíte de regressão de segurança","Apagar o relatório","Mudar a senha"],"c":1,"e":"Falha encontrada vira caso de regressão."}
+    ]'></div>
+  </section>
+
+  <!-- 22 PRATICA -->
+  <section class="slide" id="pratica" data-nome="Mão na massa">
+    <header class="cab"><span class="cod">// prática · 90 min · DEV CODE · só no laboratório</span><h2 class="tit enx">Mão na massa: suíte Segurança</h2></header>
+    <ul class="lista">
+      <li data-s="1">Explorem o <b>/inseguro/</b> e listem todas as falhas que acharem</li>
+      <li data-s="2">Criem a suíte <b>Segurança</b> com os 5 casos do resumo</li>
+      <li data-s="3"><b>Executar tudo</b> no inseguro (vermelho) e no seguro (verde)</li>
+      <li data-s="4">Escrevam <b>1 relato de vulnerabilidade</b> com o relatório como evidência</li>
+      <li data-s="5">Desafio: achar uma falha que o seguro <b>ainda</b> tem 🕵️</li>
+    </ul>
+    <div class="dcbox compacto en" style="--d:300" id="dcPratica"></div>
+  </section>
+
+  <!-- 23 FIM -->
+  <section class="slide" id="fim" data-nome="Fim" data-sem-hud>
+    <h1 class="mega"><span class="en">Segurança não é recurso.</span><br><span class="en destaque" style="--d:200" data-digita="É requisito." data-atraso="600"></span></h1>
+    <p class="prox en" style="--d:900">Próxima aula → Planejamento: <b>análise de risco e plano de teste</b></p>
+  </section>
+
+</div>
+<script src="deck/deck.js?v=2"></script>
+<script src="deck/devcode.js"></script>
+<script>
+  function confete(n = 60) {
+    const cores = ["#D7141D", "#0A8A94", "#1a1a1a", "#C26A00"];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement("i");
+      c.className = "confete";
+      c.style.left = Math.random() * 100 + "vw";
+      c.style.background = cores[i % cores.length];
+      c.style.animationDelay = Math.random() * .5 + "s";
+      c.style.animationDuration = 1.2 + Math.random() * 1.2 + "s";
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  }
+  const pare = e => e.stopPropagation();
+  const SITE = "https://lais666.github.io/tsf-site-pratica";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PAYLOAD = `<img src=x onerror="document.title='HACKEADO'">`;
+  document.querySelectorAll("input").forEach(i => i.addEventListener("keydown", pare));
+
+  /* Quiz genérico */
+  document.querySelectorAll("[data-quiz]").forEach(box => {
+    const qs = JSON.parse(box.dataset.quiz);
+    let i = 0, pts = 0;
+    function render() {
+      if (i >= qs.length) {
+        box.innerHTML = `<div class="pergunta">Placar: ${pts}/${qs.length} ${pts === qs.length ? "🏆 Perfeito!" : pts >= qs.length / 2 ? "👏 Mandou bem!" : "📚 Bora revisar!"}</div>
+          <div class="nav"><span>Fim do quiz</span><button class="on" data-reini>↺ Refazer</button></div>`;
+        box.querySelector("[data-reini]").onclick = () => { i = 0; pts = 0; render(); };
+        if (pts === qs.length) confete(90);
+        return;
+      }
+      const q = qs[i];
+      box.innerHTML = `<div class="pergunta">${q.p}</div>
+        <div class="ops">${q.o.map((o, k) => `<button data-k="${k}"><b>${"ABCD"[k]}</b>${o}</button>`).join("")}</div>
+        <div class="explica"></div>
+        <div class="nav"><span>Pergunta ${i + 1} de ${qs.length} · ${pts} ponto(s)</span><button data-prox>Próxima →</button></div>`;
+      const bts = box.querySelectorAll(".ops button");
+      bts.forEach(b => b.onclick = () => {
+        const k = +b.dataset.k;
+        bts.forEach(x => x.disabled = true);
+        bts[q.c].classList.add("certa");
+        if (k === q.c) { pts++; confete(30); } else b.classList.add("errada");
+        const ex = box.querySelector(".explica");
+        ex.innerHTML = (k === q.c ? "✅ <b>Isso!</b> " : "❌ <b>Quase.</b> ") + q.e;
+        ex.classList.add("on");
+        box.querySelector(".nav span").textContent = `Pergunta ${i + 1} de ${qs.length} · ${pts} ponto(s)`;
+        box.querySelector("[data-prox]").classList.add("on");
+      });
+      box.querySelector("[data-prox]").onclick = () => { i++; render(); };
+    }
+    render();
+  });
+
+  /* CIA */
+  document.querySelectorAll("[data-cia]").forEach(c => c.addEventListener("click", e => { pare(e); c.classList.toggle("on"); }));
+
+  /* OWASP Top 10:2025 */
+  const TOP10 = [["A01", "Controle de acesso quebrado", 1], ["A02", "Configuração de segurança incorreta", 0], ["A03", "Falhas na cadeia de suprimentos de software", 0], ["A04", "Falhas de criptografia", 0], ["A05", "Injeção (inclui SQL e XSS)", 1], ["A06", "Design inseguro", 0], ["A07", "Falhas de autenticação", 1], ["A08", "Falhas de integridade de software ou dados", 0], ["A09", "Falhas de registro e alerta", 0], ["A10", "Tratamento incorreto de condições excepcionais", 0]];
+  document.getElementById("lista10").innerHTML = TOP10.map(([c, n, h], i) => `<div class="it ${h ? "h" : ""}" data-s="${i < 5 ? 1 : 2}"><b>${c}</b><span>${n}</span>${h ? '<span class="hoje">HOJE</span>' : "<span></span>"}</div>`).join("");
+
+  /* Controle de acesso */
+  const dcAcesso = document.getElementById("dcAcesso");
+  let acU = "inseguro";
+  DC.montar(dcAcesso, { url: SITE + "/inseguro/", suites: [{ nome: "Segurança", casos: ["Sem login volta ao login", "Mensagem genérica", "Bloqueio após 3 erros", "XSS no nome"] }], caso: "Sem login volta ao login", etapas: [["Abrir página", "alunos.html", ""], ["Verificar URL", "", "index.html"], ["Verificar não visível", "id=lista", ""]] });
+  document.querySelectorAll("#acesso [data-u]").forEach(b => b.onclick = e => { pare(e); acU = b.dataset.u; document.querySelectorAll("#acesso [data-u]").forEach(x => x.classList.toggle("at", x === b)); DC.limpar(dcAcesso); DC.url(dcAcesso, SITE + "/" + acU + "/"); });
+  document.getElementById("acessoRodar").onclick = e => {
+    pare(e);
+    const r = acU === "inseguro"
+      ? [{ ok: true }, { ok: false, erro: `A URL "${SITE}/inseguro/alunos.html" não contém "index.html".` }, { ok: false, erro: "O locator não ficou pronto em até 10 segundos. Detalhe técnico: Timeout 10000ms exceeded." }]
+      : [{ ok: true }, { ok: true }, { ok: true }];
+    DC.executar(dcAcesso, r).then(f => {
+      document.getElementById("acessoTxt").innerHTML = f ? "🔴 <b>Falha de segurança:</b> a lista abriu sem login. Teste <b>vermelho</b> aqui é bom: ele achou o problema." : "🟢 Sem login, o seguro manda de volta para o login. Teste verde = porta fechada.";
+      if (!f) confete(40);
+    });
+  };
+
+  /* Login interativo */
+  let lgVer = "inseguro", lgErros = 0, lgBloq = 0;
+  const lgLog = document.getElementById("lgLog");
+  document.querySelectorAll("#login [data-lv]").forEach(b => b.onclick = e => {
+    pare(e); lgVer = b.dataset.lv; lgErros = 0; lgBloq = 0;
+    document.querySelectorAll("#login [data-lv]").forEach(x => x.classList.toggle("at", x === b));
+    document.getElementById("loginVer").textContent = lgVer; document.getElementById("lgMsg").textContent = ""; lgLog.textContent = "Versão " + lgVer + ". Tente de novo.";
+  });
+  document.getElementById("lgEntrar").onclick = e => {
+    pare(e);
+    const u = document.getElementById("lgUser").value.trim(), s = document.getElementById("lgSenha").value, m = document.getElementById("lgMsg");
+    let txt;
+    if (lgVer === "seguro" && Date.now() < lgBloq) txt = "Muitas tentativas. Aguarde 30 segundos.";
+    else if (u === "professor" && s === "nota10") { txt = "✅ Entrou!"; lgErros = 0; }
+    else if (lgVer === "inseguro") txt = u !== "professor" ? "Usuário não encontrado." : "Senha incorreta.";
+    else { lgErros++; txt = lgErros >= 3 ? "Muitas tentativas. Aguarde 30 segundos." : "Usuário ou senha inválidos."; if (lgErros >= 3) { lgBloq = Date.now() + 30000; lgErros = 0; } }
+    m.textContent = txt;
+    const linha = `${u.padEnd(10)} → ${txt}`;
+    lgLog.innerHTML = (lgLog.textContent.startsWith("Tente") || lgLog.textContent.startsWith("Versão") ? "" : lgLog.innerHTML + "\n") + `<span class="${txt.startsWith("✅") ? "ok" : "x"}">${esc(linha)}</span>`;
+    if (lgVer === "inseguro" && txt === "Senha incorreta.") document.getElementById("lgTxt").innerHTML = "🕵️ Pronto: agora o atacante <b>sabe</b> que “professor” existe. Só falta adivinhar a senha — e não há limite de tentativas.";
+    if (lgVer === "seguro" && txt.startsWith("Muitas")) document.getElementById("lgTxt").innerHTML = "🛡️ Mensagem genérica e bloqueio após 3 erros: força bruta fica impraticável.";
+  };
+
+  /* Autenticação no DEV CODE */
+  const dcAuth = document.getElementById("dcAuth");
+  let auC = "enum", auU = "inseguro";
+  const CASOS_AUTH = {
+    enum: { nome: "Mensagem genérica", etapas: [["Digitar", "id=usuario", "fulano"], ["Digitar", "id=senha", "errada"], ["Clicar", "id=entrar", ""], ["Verificar texto", "id=msg-login", "Usuário ou senha inválidos."]] },
+    forca: { nome: "Bloqueio após 3 erros", etapas: [["Digitar", "id=usuario", "professor"], ["Digitar", "id=senha", "errada1"], ["Clicar", "id=entrar", ""], ["Digitar", "id=senha", "errada2"], ["Clicar", "id=entrar", ""], ["Digitar", "id=senha", "errada3"], ["Clicar", "id=entrar", ""], ["Verificar se contém texto", "id=msg-login", "Muitas tentativas"]] }
+  };
+  function montaAuth() {
+    DC.montar(dcAuth, { url: SITE + "/" + auU + "/", suites: [{ nome: "Segurança", casos: ["Sem login volta ao login", "Mensagem genérica", "Bloqueio após 3 erros", "XSS no nome"] }], casoSel: auC === "enum" ? 1 : 2, caso: CASOS_AUTH[auC].nome, etapas: CASOS_AUTH[auC].etapas });
+    document.getElementById("authTxt").textContent = "";
+  }
+  montaAuth();
+  document.querySelectorAll("#authdc [data-c]").forEach(b => b.onclick = e => { pare(e); auC = b.dataset.c; document.querySelectorAll("#authdc [data-c]").forEach(x => x.classList.toggle("at", x === b)); montaAuth(); });
+  document.querySelectorAll("#authdc [data-u2]").forEach(b => b.onclick = e => { pare(e); auU = b.dataset.u2; document.querySelectorAll("#authdc [data-u2]").forEach(x => x.classList.toggle("at", x === b)); montaAuth(); DC.url(dcAuth, SITE + "/" + auU + "/"); });
+  document.getElementById("authRodar").onclick = e => {
+    pare(e);
+    const n = CASOS_AUTH[auC].etapas.length, ok = { ok: true };
+    let r = Array(n).fill(ok);
+    if (auU === "inseguro") r = auC === "enum"
+      ? [ok, ok, ok, { ok: false, erro: 'Texto diferente. Esperado: "Usuário ou senha inválidos."; encontrado: "Usuário não encontrado.".' }]
+      : [...Array(n - 1).fill(ok), { ok: false, erro: 'O texto esperado "Muitas tentativas" não foi encontrado em "Senha incorreta.".' }];
+    DC.executar(dcAuth, r, { passo: 330 }).then(f => {
+      document.getElementById("authTxt").innerHTML = f ? "🔴 Falha de segurança encontrada no <b>inseguro</b>." : "🟢 O <b>seguro</b> resiste. Esse caso entra na regressão de segurança.";
+      if (!f) confete(40);
+    });
+  };
+
+  /* XSS simulado (nada é executado) */
+  document.querySelectorAll("#xss [data-x]").forEach(b => b.onclick = e => {
+    pare(e);
+    const v = document.getElementById("xssIn").value, linha = document.getElementById("xssLinha"), al = document.getElementById("xssAlerta");
+    const perigoso = /<\s*(img|script|svg|iframe)|on\w+\s*=/i.test(v);
+    if (b.dataset.x === "inseguro" && perigoso) {
+      linha.className = "l ataque"; linha.innerHTML = `<span>🖼️ <i>(imagem quebrada)</i></span><span>7,0</span><span>Aprovado</span>`;
+      al.className = "alerta ruim"; al.innerHTML = "💥 O site colocou o texto <b>como HTML</b>. O código rodou e o título da aba virou <b>HACKEADO</b>. Um atacante poderia roubar a sessão de quem abrir a lista.";
+    } else {
+      linha.className = "l"; linha.innerHTML = `<span><code>${esc(v)}</code></span><span>7,0</span><span>Aprovado</span>`;
+      al.className = "alerta " + (perigoso ? "bom" : ""); al.innerHTML = perigoso ? "🛡️ O seguro <b>escapou</b> o texto: ele aparece exatamente como foi digitado e nada roda." : "Nome comum: aparece normalmente nas duas versões.";
+    }
+  });
+
+  /* XSS no DEV CODE */
+  const dcXss = document.getElementById("dcXss");
+  let xU = "inseguro";
+  const ETAPAS_XSS = [["⋯ etapas 1 a 3", "login (usuário, senha, Entrar)", ""], ["Digitar", "id=nome", PAYLOAD], ["Digitar", "id=n1", "7"], ["Digitar", "id=n2", "7"], ["Digitar", "id=n3", "7"], ["Clicar", "id=salvar", ""], ["Verificar título", "", "Escola Nota10 — Alunos"], ["Verificar se contém texto", "css=#lista .aluno", "<img"]];
+  DC.montar(dcXss, { url: SITE + "/inseguro/", suites: [{ nome: "Segurança", casos: ["Sem login volta ao login", "Mensagem genérica", "Bloqueio após 3 erros", "XSS no nome"] }], casoSel: 3, caso: "XSS no nome", etapas: ETAPAS_XSS });
+  document.querySelectorAll("#xssdc [data-u3]").forEach(b => b.onclick = e => { pare(e); xU = b.dataset.u3; document.querySelectorAll("#xssdc [data-u3]").forEach(x => x.classList.toggle("at", x === b)); DC.limpar(dcXss); DC.url(dcXss, SITE + "/" + xU + "/"); });
+  document.getElementById("xssRodar").onclick = e => {
+    pare(e);
+    const ok = { ok: true };
+    const r = xU === "inseguro"
+      ? [ok, ok, ok, ok, ok, ok, { ok: false, erro: 'Título diferente. Esperado: "Escola Nota10 — Alunos"; encontrado: "HACKEADO".' }, { ok: false, erro: 'O texto esperado "<img" não foi encontrado em "7 · 7 · 7 7,0 Aprovado".' }]
+      : ETAPAS_XSS.map(() => ok);
+    DC.executar(dcXss, r, { passo: 330 }).then(f => {
+      document.getElementById("xssTxt").innerHTML = f ? "🔴 O título virou <b>HACKEADO</b> e o nome sumiu da tabela: o texto foi executado como código." : "🟢 O título não mudou e o código aparece como texto na lista: XSS bloqueado.";
+      if (!f) confete(40);
+    });
+  };
+
+  /* Injeção de SQL (conceito) */
+  const SQL = {
+    normal: ["professor", "", "O sistema monta a consulta <b>colando</b> o que o usuário digitou. Com um nome normal, tudo certo."],
+    ataque: ["' OR '1'='1' --", "mal", "💥 O apóstrofo <b>fecha o texto</b>, <code>OR '1'='1'</code> é sempre verdadeiro e <code>--</code> transforma o resto em comentário: entra sem senha."],
+    seguro: ["?", "", "🛡️ <b>Consulta parametrizada:</b> o banco recebe a consulta e o dado <b>separados</b>. O que o usuário digita nunca vira comando."]
+  };
+  document.querySelectorAll("#sql [data-q]").forEach(b => b.onclick = e => {
+    pare(e); document.querySelectorAll("#sql [data-q]").forEach(x => x.classList.toggle("at", x === b));
+    const [v, cls, t] = SQL[b.dataset.q], el = document.getElementById("sqlIn");
+    el.textContent = v; el.className = "in " + cls; document.getElementById("sqlExp").innerHTML = t;
+  });
+
+  DC.montar(document.getElementById("dcPratica"), { url: SITE + "/inseguro/", suites: [{ nome: "Segurança", casos: ["Sem login volta ao login", "Mensagem genérica", "Bloqueio após 3 erros", "XSS no nome", "Nota 11 dá erro"] }], casoSel: 0, caso: "Sem login volta ao login", etapas: [["Abrir página", "alunos.html", ""], ["Verificar URL", "", "index.html"], ["Verificar não visível", "id=lista", ""]] });
+
+  Deck.on("fim", { entra() { setTimeout(() => confete(80), 1800); } });
+</script>
+</body>
+</html>
